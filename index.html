@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Viccie</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  background:#fafafa;
+  overflow:hidden;
+}
+
+#title{
+  font-size:60px;
+  font-weight:bold;
+  color:#f59ac5;
+  font-family:Georgia, serif;
+  margin-bottom:20px;
+}
+
+canvas{
+  max-width:90vw;
+  max-height:70vh;
+  image-rendering:pixelated;
+}
+</style>
+</head>
+<body>
+
+<div id="title"></div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+
+const word = "VICCIE";
+const title = document.getElementById("title");
+
+let i = 0;
+
+function typeWord(){
+
+  if(i < word.length){
+
+    title.textContent += word[i];
+    i++;
+
+    setTimeout(typeWord,250);
+
+  }else{
+
+    setTimeout(drawImage,500);
+
+  }
+}
+
+typeWord();
+
+function drawImage(){
+
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const img = new Image();
+
+  img.src = "viccie.png";
+
+  img.onload = () => {
+
+    canvas.width = img.width;
+    canvas.height = img.height;
+
+    const block = 8;
+
+    const pieces = [];
+
+    for(let y=0;y<img.height;y+=block){
+
+      for(let x=0;x<img.width;x+=block){
+
+        pieces.push({x,y});
+
+      }
+
+    }
+
+    shuffle(pieces);
+
+    let index = 0;
+
+    function paint(){
+
+      for(let n=0;n<12;n++){
+
+        if(index >= pieces.length) return;
+
+        const p = pieces[index];
+
+        ctx.drawImage(
+          img,
+          p.x,p.y,block,block,
+          p.x,p.y,block,block
+        );
+
+        index++;
+      }
+
+      requestAnimationFrame(paint);
+    }
+
+    paint();
+  };
+}
+
+function shuffle(array){
+
+  for(let i=array.length-1;i>0;i--){
+
+    const j=Math.floor(Math.random()*(i+1));
+
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+}
+
+</script>
+
+</body>
+</html>
